@@ -97,19 +97,34 @@ public class BlackHoleApplication : IDisposable
         // Create accretion disk
         _accretionDisk = AccretionDisk.CreateForBlackHole(_blackHole);
         
-        // Create some test objects
-        var star1 = CelestialObject.CreateStar(new Vector3(4e11f, 0.0f, 0.0f));
-        star1.Color = new Vector4(1.0f, 1.0f, 0.0f, 1.0f); // Yellow
-        
-        var star2 = CelestialObject.CreateStar(new Vector3(0.0f, 0.0f, 4e11f));
-        star2.Color = new Vector4(1.0f, 0.0f, 0.0f, 1.0f); // Red
-        
+        // Create celestial objects matching the original C++ version
+        // Star 1: Yellow star at (4e11, 0, 0) with solar mass
+        var star1 = new CelestialObject(
+            new Vector3(4e11f, 0.0f, 0.0f),
+            1.98892e30, // Solar mass
+            4e10f,      // Radius (40 billion meters for visibility)
+            new Vector4(1.0f, 1.0f, 0.0f, 1.0f) // Yellow
+        );
+
+        // Star 2: Red star at (0, 0, 4e11) with solar mass
+        var star2 = new CelestialObject(
+            new Vector3(0.0f, 0.0f, 4e11f),
+            1.98892e30, // Solar mass
+            4e10f,      // Radius (40 billion meters for visibility)
+            new Vector4(1.0f, 0.0f, 0.0f, 1.0f) // Red
+        );
+
         _celestialObjects.Add(star1);
         _celestialObjects.Add(star2);
-        
-        // Add the black hole as a renderable object
-        var blackHoleObject = new CelestialObject(_blackHole.Position, _blackHole.Mass, _blackHole.SchwarzschildRadius, new Vector4(0.0f, 0.0f, 0.0f, 1.0f));
-        blackHoleObject.AffectsOthersWithGravity = false; // Handled separately
+
+        // Add the black hole as a renderable object (matches original C++ setup)
+        var blackHoleObject = new CelestialObject(
+            _blackHole.Position,
+            _blackHole.Mass,
+            (float)_blackHole.SchwarzschildRadius,
+            new Vector4(0.0f, 0.0f, 0.0f, 1.0f) // Black
+        );
+        blackHoleObject.AffectsOthersWithGravity = false; // Gravity handled by BlackHole class
         blackHoleObject.IsAffectedByGravity = false;
         _celestialObjects.Add(blackHoleObject);
         
